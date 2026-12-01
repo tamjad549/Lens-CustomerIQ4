@@ -45,12 +45,22 @@ def load_models():
     return scaler, km, model
 
 
-@st.cache_data(ttl=1800, max_entries=3, show_spinner="Analysing customers...")
-def analyse(file_bytes):
+def read_table(file_bytes, filename):
+    name = filename.lower()
     try:
-        raw = pd.read_csv(io.BytesIO(file_bytes))
+        if name.endswith(".csv"):
+            return pd.read_csv(io.BytesIO(file_bytes))
+        if name.endswith(".xlsx") or name.endswith(".xls"):
+            sheets = pd.read_excel(io.BytesIO(file_bytes), sheet_name=None)
+            return pd.concat(sheets.values(), ignore_index=True)
     except Exception:
-        raise ValueError("Could not read this file. Please upload a valid CSV file.")
+        pass
+    raise ValueError("Could not read this file. Please upload a valid CSV or Excel file.")
+
+
+@st.cache_data(ttl=1800, max_entries=3, show_spinner="Analysing customers...")
+def analyse(file_bytes, filename):
+    raw = read_table(file_bytes, filename)
     clean = F.clean_transactions(raw)
     if len(clean) == 0:
         raise ValueError("No usable rows were found after cleaning. Please check the file.")
@@ -65,7 +75,7 @@ st.caption("Find your best customers, and the ones who are about to stop buying.
 
 with st.expander("How does this work?"):
     st.markdown(
-        "1. Upload your sales history (a CSV file).\n"
+        "1. Upload your sales history (a CSV or Excel file).\n"
         "2. The app cleans the data and describes every customer by how recently, "
         "how often and how much they buy.\n"
         "3. Customers are grouped into four segments, and a model estimates the chance "
@@ -73,22 +83,25 @@ with st.expander("How does this work?"):
         "4. You get a call list of customers worth contacting, with the reasons."
     )
 
-uploaded = st.file_uploader("Upload your sales history (CSV)", type=["csv"])
+uploaded = st.file_uploader("Upload your sales history (CSV or Excel)", type=["csv", "xlsx", "xls"])
 if uploaded is None:
-    st.info("Upload a CSV with these columns: " + ", ".join(F.REQUIRED_COLUMNS))
+    st.info("Upload a CSV or Excel file with these columns: " + ", ".join(F.REQUIRED_COLUMNS))
     st.stop()
 
-if uploaded.size > MAX_MB * 1024 * 1024:
-    st.error(f"File is too large. Please upload a file under {MAX_MB} MB.")
+is_excel = uploaded.name.lower().endswith((".xlsx", ".xls"))
+limit_mb = 100 if is_excel else MAX_MB
+if uploaded.size > limit_mb * 1024 * 1024:
+    hint = " (use CSV for bigger files)" if is_excel else ""
+    st.error(f"File is too large. Please upload a file under {limit_mb} MB{hint}.")
     st.stop()
 
 try:
-    result, n_raw, n_clean = analyse(uploaded.getvalue())
+    result, n_raw, n_clean = analyse(uploaded.getvalue(), uploaded.name)
 except ValueError as e:
     st.error(str(e))
     st.stop()
 except Exception:
-    st.error("Could not read this file. Please check that it is a valid sales CSV.")
+    st.error("Could not read this file. Please check that it is a valid sales file.")
     st.stop()
 
 if len(result) == 0:
@@ -196,8 +209,13 @@ with tab3:
                 "Churn risk %", min_value=0, max_value=100, format="%.1f"),
         },
     )
-    st.download_button("Download call list (CSV)", show.to_csv(index=False),
+    d1, d2 = st.columns(2)
+    d1.download_button("Download call list (CSV)", show.to_csv(index=False),
                        file_name="call_list.csv", mime="text/csv")
+    xl = io.BytesIO()
+    show.to_excel(xl, index=False)
+    d2.download_button("Download call list (Excel)", xl.getvalue(), file_name="call_list.xlsx",
+                       mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
 # ---- Customer lookup ----
 with tab4:

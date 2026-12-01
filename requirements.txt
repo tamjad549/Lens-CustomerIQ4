@@ -8,3 +8,5 @@ scikit-learn==1.9.1
 xgboost==3.4.1
 joblib==1.6.0
 plotly==7.1.0
+openpyxl
+xlrd
