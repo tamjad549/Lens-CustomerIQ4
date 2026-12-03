@@ -1,3 +1,5 @@
+import base64
+import html
 import io
 import sys
 from pathlib import Path
@@ -29,217 +31,59 @@ st.set_page_config(page_title="Lens CustomerIQ", layout="wide")
 st.markdown(
 """
     <style>
-
-/* KPI cards responsive layout */
-@media (max-width: 768px) {
-    [data-testid="stHorizontalBlock"]:has(
-        [data-testid="stMetric"]
-    ) {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 10px !important;
-    }
-
-    [data-testid="stHorizontalBlock"]:has(
-        [data-testid="stMetric"]
-    ) > [data-testid="column"] {
-        width: 100% !important;
-        min-width: 0 !important;
-        flex: unset !important;
-    }
-
-    [data-testid="stMetric"] {
-        padding: 12px 8px !important;
-        min-width: 0 !important;
-    }
-
-    [data-testid="stMetricLabel"] {
-        font-size: 11px !important;
-    }
-
-    [data-testid="stMetricValue"] {
-        font-size: 22px !important;
-        overflow-wrap: anywhere;
-    }
-}
-
-    /* Main application background */
-    .stApp {
-        background-color: #F4F6FA;
-        color: #17243A;
-    }
-
-    /* Main dashboard layout */
-    .block-container {
-        padding-top: 2rem;
-        padding-bottom: 2rem;
-        max-width: 1450px;
-        width: 100%;
-    }
-
-    /* Dark navy sidebar */
-    section[data-testid="stSidebar"] {
-        background-color: #17243A;
-        border-right: 1px solid #263750;
-    }
-
-    section[data-testid="stSidebar"] p,
-    section[data-testid="stSidebar"] label,
-    section[data-testid="stSidebar"] span,
-    section[data-testid="stSidebar"] small {
-        color: #E2E8F0;
-    }
-
-    /* Sidebar buttons */
-    section[data-testid="stSidebar"] button {
-        border-radius: 8px;
-        border: 1px solid #52627A;
-    }
-
-    /* Main headings */
-    h1, h2, h3, h4 {
-        color: #17243A;
-        font-weight: 700;
-    }
-
-    /* Metric cards */
-    [data-testid="stMetric"] {
-        background-color: #FFFFFF;
-        padding: 18px;
-        border: 1px solid #E5EAF1;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(23, 36, 58, 0.05);
-    }
-
-    [data-testid="stMetricLabel"] {
-        color: #64748B;
-    }
-
-    [data-testid="stMetricValue"] {
-        color: #17243A;
-        font-weight: 700;
-    }
-
-    /* Customer segment cards */
-    .card {
-        border-left: 6px solid var(--c);
-        background: #FFFFFF;
-        color: #1B2A41;
-        padding: 16px;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(23, 36, 58, 0.06);
-        height: 100%;
-        overflow-wrap: anywhere;
-    }
-
-    .card h4 {
-        margin: 0 0 8px 0;
-        color: #17243A;
-    }
-
-    .card p {
-        margin: 0;
-        color: #64748B;
-        font-size: 0.9rem;
-    }
-
-    /* Upload section */
-    [data-testid="stFileUploader"] {
-        background-color: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 12px;
-        padding: 12px;
-    }
-
-    /* Charts */
-    [data-testid="stPlotlyChart"] {
-        background-color: #FFFFFF;
-        border: 1px solid #E8EDF4;
-        border-radius: 12px;
-        padding: 10px;
-        margin-bottom: 12px;
-    }
-
-    /* Tabs */
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 12px;
-    }
-
-    .stTabs [data-baseweb="tab"] {
-        color: #475569;
-    }
-
-    .stTabs [aria-selected="true"] {
-        color: #2563EB;
-    }
-
-    /* Data tables */
-    [data-testid="stDataFrame"] {
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
-        overflow: hidden;
-    }
-
-    /* Responsive improvements */
-    @media (max-width: 768px) {
-        .block-container {
-            padding: 1rem 0.75rem;
-        }
-
-        [data-testid="stHorizontalBlock"] {
-            flex-wrap: wrap;
-            gap: 0.75rem;
-        }
-
-        [data-testid="column"] {
-            min-width: 100% !important;
-            width: 100% !important;
-            flex: 1 1 100% !important;
-        }
-
-        [data-testid="stMetric"] {
-            padding: 12px;
-        }
-
-        [data-testid="stDataFrame"],
-        [data-testid="stTable"] {
-            max-width: 100%;
-            overflow-x: auto;
-        }
-
-        [data-testid="stTabs"] [role="tablist"] {
-            overflow-x: auto;
-            flex-wrap: nowrap;
-        }
-
-        .card {
-            margin-bottom: 0.5rem;
-        }
-    }
-    /* Sidebar email and links */
-    section[data-testid="stSidebar"] a {
-        color: #93C5FD !important;
-        font-weight: 500;
-    }
-    
-    /* Sidebar logout button */
-    section[data-testid="stSidebar"] button {
-        background-color: #2563EB !important;
-        color: #FFFFFF !important;
-        border: none !important;
-        border-radius: 8px;
-        font-weight: 600;
-    }
-    
-    section[data-testid="stSidebar"] button p,
-    section[data-testid="stSidebar"] button span {
-        color: #FFFFFF !important;
-    }
-    
-    /* Sidebar button hover */
-    section[data-testid="stSidebar"] button:hover {
-        background-color: #1D4ED8 !important;
-    }
+    :root { --navy:#111827; --navy-2:#17243A; --blue:#3B82F6; --purple:#8B5CF6;
+            --bg:#F5F7FC; --muted:#64748B; --line:#E4EAF2; }
+    .stApp { background:var(--bg); color:var(--navy-2); }
+    .block-container { max-width:1320px; padding:2.5rem 2.25rem 3rem; }
+    html:has(.about-page) { scroll-padding-top:4rem; }
+    .main .block-container:has(.about-page) { padding-top:3.5rem; }
+    h1,h2,h3,h4 { color:var(--navy-2); letter-spacing:-.025em; }
+    h1 { font-size:2.45rem !important; }
+    [data-testid="stCaptionContainer"] { color:var(--muted); }
+    section[data-testid="stSidebar"] { background:linear-gradient(180deg,#111827 0%,#17243A 100%); border-right:1px solid #263750; }
+    section[data-testid="stSidebar"] p, section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] span, section[data-testid="stSidebar"] small { color:#DCE5F2; }
+    section[data-testid="stSidebar"] .dpo-logo-frame { background:#fff; padding:10px; border-radius:14px; }
+    section[data-testid="stSidebar"] .dpo-logo-frame img { display:block; width:100%; height:auto; }
+    section[data-testid="stSidebar"] button { border-radius:9px; font-weight:600; }
+    section[data-testid="stSidebar"] button[kind="secondary"] { background:transparent; border-color:transparent; color:#DCE5F2; }
+    section[data-testid="stSidebar"] button[kind="secondary"]:hover { background:#253650; border-color:#344761; color:#fff; }
+    section[data-testid="stSidebar"] button[kind="primary"] { background:#6D4AFF; border-color:#8B5CF6; color:#fff; }
+    /* Reserve space below Streamlit's top toolbar as each page scrolls. */
+    .about-page { height:.75rem; }
+    [data-testid="stMetric"] { background:#fff; padding:20px; border:1px solid var(--line); border-radius:15px; box-shadow:0 5px 18px #17243A0A; min-width:0; }
+    [data-testid="stMetricLabel"] { color:var(--muted); font-weight:600; }
+    [data-testid="stMetricValue"] { color:var(--navy-2); font-weight:750; overflow-wrap:anywhere; }
+    [data-testid="stFileUploader"] { background:#fff; border:1px solid var(--line); border-radius:15px; padding:14px; }
+    [data-testid="stPlotlyChart"] { background:#fff; border:1px solid var(--line); border-radius:15px; padding:12px; margin-bottom:14px; }
+    .stTabs [data-baseweb="tab-list"] { gap:8px; border-bottom:1px solid var(--line); }
+    .stTabs [data-baseweb="tab"] { color:#64748B; font-weight:600; padding:12px 15px; }
+    .stTabs [aria-selected="true"] { color:#2563EB; }
+    [data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+    .card { border-top:3px solid var(--c); background:#fff; color:#1B2A41; padding:19px; border-radius:14px; box-shadow:0 5px 18px #17243A0A; height:100%; overflow-wrap:anywhere; }
+    .card h4 { margin:0 0 9px; } .card p { margin:0; color:var(--muted); font-size:.92rem; line-height:1.55; }
+    .eyebrow { color:#2563EB; font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .hero-badge { display:inline-block; padding:7px 11px; border:1px solid #D9E5FF; border-radius:999px; background:#EFF5FF; color:#2859B8; font-size:.82rem; font-weight:650; }
+    .brand-note { color:#91A2BB; font-size:.78rem; }
+    .settings-profile-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:14px; margin:1rem 0 2rem; }
+    .settings-profile-card { min-width:0; background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; box-shadow:0 5px 18px #17243A0A; }
+    .settings-profile-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+    .settings-profile-label { color:var(--muted); font-size:.84rem; font-weight:650; }
+    .settings-readonly { flex:none; color:#6B5BC7; background:#F2EFFF; border:1px solid #E4DCFF; border-radius:999px; padding:4px 8px; font-size:.7rem; font-weight:650; }
+    .settings-profile-value { color:var(--navy-2); font-size:1.02rem; font-weight:650; overflow-wrap:anywhere; }
+    .settings-security-copy { color:var(--muted); line-height:1.6; margin:.25rem 0 1rem; }
+    .st-key-password_reset button { min-height:46px; font-weight:650; border-radius:10px; background:#6D4AFF; border-color:#6D4AFF; }
+    .st-key-password_reset button:hover { background:#5B3DE0; border-color:#5B3DE0; }
+    @media(max-width:520px) { .settings-profile-grid { grid-template-columns:1fr; gap:10px; } .settings-profile-card { padding:15px; } }
+    @media(max-width:850px) { .block-container { padding:1.5rem 1rem 2rem; }
+      .main .block-container:has(.about-page) { padding-top:2.5rem; } h1 { font-size:2rem !important; }
+      [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
+      [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) > [data-testid="column"] { width:100% !important; min-width:0 !important; flex:unset !important; }
+      [data-testid="stMetric"] { padding:13px 10px; } [data-testid="stMetricValue"] { font-size:1.35rem; }
+      .stTabs [role="tablist"] { overflow-x:auto; flex-wrap:nowrap; } }
+    @media(max-width:520px) { .block-container { padding:.9rem .7rem 1.5rem; }
+      .main .block-container:has(.about-page) { padding-top:2rem; } h1 { font-size:1.75rem !important; }
+      [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) { grid-template-columns:1fr 1fr !important; gap:8px !important; } }
     </style>
     """,
     unsafe_allow_html=True,
@@ -285,18 +129,143 @@ def analyse(file_bytes, filename):
 if not render_authentication():
     st.stop()
 
-# ---- User Account ----
+
+# ---- User Account & Sidebar ----
 with st.sidebar:
-    st.caption(
-        f"Logged in as: {st.session_state['auth_user']['email']}"
-    )
-    if st.button("Logout", use_container_width=True):
+
+    # DPO Branding
+    logo_path = ROOT / "assets" / "assets" / "DIGITAL-PORTAL-OFFICIAL-1.webp"
+
+    if logo_path.exists():
+        logo_data = base64.b64encode(logo_path.read_bytes()).decode("ascii")
+        st.markdown(
+            "<div class='dpo-logo-frame'>"
+            f"<img src='data:image/webp;base64,{logo_data}' alt='Digital Portal Official logo'>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+    st.markdown("<div style='padding:8px 4px 14px'><b style='font-size:1.05rem;color:#fff'>Lens CustomerIQ</b><br><small style='color:#9FB0C8'>✦ AI CUSTOMER ANALYTICS</small></div>", unsafe_allow_html=True)
+
+    # Application Navigation
+    if "selected_page" not in st.session_state:
+        st.session_state["selected_page"] = "Dashboard"
+
+    nav_items = [
+        ("Dashboard", ":material/dashboard:", "nav_dashboard"),
+        ("About", ":material/info:", "nav_about"),
+        ("Settings", ":material/settings:", "nav_settings"),
+    ]
+    for page, icon, key in nav_items:
+        if st.button(
+            page,
+            icon=icon,
+            use_container_width=True,
+            type="primary" if st.session_state["selected_page"] == page else "secondary",
+            key=key,
+        ):
+            st.session_state["selected_page"] = page
+            st.rerun()
+    selected_page = st.session_state["selected_page"]
+
+    st.markdown("<div style='height:22vh'></div>", unsafe_allow_html=True)
+
+    # User Account
+    st.markdown("<div class='brand-note'>SIGNED IN AS</div>", unsafe_allow_html=True)
+    st.caption(st.session_state["auth_user"]["email"])
+
+    if st.button("↪  Log out", use_container_width=True, key="sidebar_logout"):
         logout()
         st.rerun()
 
+    st.markdown("<div class='brand-note' style='margin-top:14px'>Powered by Digital Portal Official</div>", unsafe_allow_html=True)
+
+if selected_page == "About":
+    st.markdown('<div class="about-page"></div>', unsafe_allow_html=True)
+    st.markdown('<div class="eyebrow">ABOUT THE PLATFORM</div>', unsafe_allow_html=True)
+    st.title("Customer intelligence, made actionable")
+    st.caption("Lens CustomerIQ turns transaction history into clear customer segments and churn insights.")
+    st.markdown("### From sales history to stronger relationships")
+    st.write("The platform helps teams understand who their customers are, spot early signs of disengagement, and focus outreach where it can make the biggest difference.")
+    a, b, c = st.columns(3)
+    a.markdown('<div class="card" style="--c:#3B82F6"><h4>01 · Prepare</h4><p>Upload sales history. The app validates required fields and summarizes customer recency, frequency, and spend.</p></div>', unsafe_allow_html=True)
+    b.markdown('<div class="card" style="--c:#8B5CF6"><h4>02 · Understand</h4><p>Existing segmentation and churn models estimate customer groups and the chance of no purchase in the next 90 days.</p></div>', unsafe_allow_html=True)
+    c.markdown('<div class="card" style="--c:#10B981"><h4>03 · Act</h4><p>Review the call list, explore explanations, and export selected customers for follow-up.</p></div>', unsafe_allow_html=True)
+    st.markdown("### Customer segments")
+    segment_cols = st.columns(4)
+    segment_icons = {"Champions":"✦", "Loyal":"♡", "At Risk":"◷", "Lost":"○"}
+    for col, segment in zip(segment_cols, ORDER):
+        col.markdown(f'<div class="card" style="--c:{COLORS[segment]}"><h4>{segment_icons[segment]} &nbsp;{segment}</h4><p>{MEANING[segment]}</p></div>', unsafe_allow_html=True)
+    st.markdown("### Built with")
+    st.write("Python · Streamlit · Pandas · Plotly · Scikit-learn · XGBoost · Supabase Authentication")
+    st.caption("Lens CustomerIQ · Powered by Digital Portal Official")
+    st.stop()
+
+if selected_page == "Settings":
+    st.markdown('<div class="eyebrow">WORKSPACE PREFERENCES</div>', unsafe_allow_html=True)
+    st.title("Settings")
+    st.caption("View your profile information and manage account security.")
+
+    st.markdown("### Profile")
+    st.caption("Your account details are shown below. These fields are read-only.")
+    account_email = st.session_state["auth_user"].get("email", "")
+    username = account_email.partition("@")[0] if account_email else "Not available"
+    profile_fields = [
+        ("Username", username),
+        ("Organization", "Digital Portal Official"),
+        ("Email address", account_email or "Not available"),
+    ]
+    cards = []
+    for label, value in profile_fields:
+        cards.append(
+            "<div class='settings-profile-card'>"
+            "<div class='settings-profile-top'>"
+            f"<span class='settings-profile-label'>{html.escape(label)}</span>"
+            "<span class='settings-readonly'>Read-only</span>"
+            "</div>"
+            f"<div class='settings-profile-value'>{html.escape(str(value))}</div>"
+            "</div>"
+        )
+    st.markdown(
+        "<div class='settings-profile-grid'>" + "".join(cards) + "</div>",
+        unsafe_allow_html=True,
+    )
+
+    st.markdown("### Security")
+    with st.container(border=True):
+        st.markdown("#### Password reset")
+        st.markdown(
+            "<p class='settings-security-copy'>Request a secure reset link for your registered "
+            f"email address (<strong>{html.escape(account_email or 'your account email')}</strong>). "
+            "If password recovery is enabled, Supabase will process the request and may send a link. "
+            "Email delivery is not confirmed by this app.</p>",
+            unsafe_allow_html=True,
+        )
+        if st.button(
+            "Request password reset link",
+            type="primary",
+            icon=":material/lock_reset:",
+            use_container_width=True,
+            key="password_reset",
+        ):
+            try:
+                from src.auth import get_supabase_client
+                get_supabase_client().auth.reset_password_for_email(account_email)
+                st.success(
+                    "Password reset request submitted. Supabase will handle the request; "
+                    "this app cannot confirm whether an email was delivered."
+                )
+            except Exception:
+                st.error(
+                    "Unable to submit the password reset request. Please try again later "
+                    "or contact your workspace administrator."
+                )
+    st.stop()
+
 # ---- Main Dashboard ----
+st.markdown('<div class="eyebrow">CUSTOMER ANALYTICS</div>', unsafe_allow_html=True)
 st.title("Lens CustomerIQ")
-st.caption("Find your best customers, and the ones who are about to stop buying.")
+st.caption("Understand customer behavior. Predict churn. Grow customer loyalty.")
+st.markdown('<span class="hero-badge">✦ &nbsp; AI-powered customer analytics</span>', unsafe_allow_html=True)
 
 with st.expander("How does this work?"):
     st.markdown(
@@ -308,7 +277,10 @@ with st.expander("How does this work?"):
         "4. You get a call list of customers worth contacting, with the reasons."
     )
 
-uploaded = st.file_uploader("Upload your sales history (CSV or Excel)", type=["csv", "xlsx", "xls"])
+st.markdown("### Upload Sales Data")
+st.caption("Upload your CSV or Excel sales history to generate customer insights.")
+uploaded = st.file_uploader("Choose a file", type=["csv", "xlsx", "xls"], label_visibility="collapsed", help="Supported formats: CSV, XLSX, XLS")
+st.caption("Supported formats: CSV, XLSX, XLS · Maximum 150 MB for CSV and 100 MB for Excel")
 if uploaded is None:
     st.info("Upload a CSV or Excel file with these columns: " + ", ".join(F.REQUIRED_COLUMNS))
     st.stop()
@@ -341,10 +313,10 @@ _, _, model = load_models()
 high = result[result["ChurnRisk"] >= 0.7]
 worth = high[high["Segment"] != "Lost"]
 k1, k2, k3, k4 = st.columns(4)
-k1.metric("Customers", f"{len(result):,}")
-k2.metric("High risk (70%+)", f"{len(high):,}")
-k3.metric("Worth calling (high risk, not Lost)", f"{len(worth):,}")
-k4.metric("Past spend of those customers", f"{worth['Monetary'].sum():,.0f}")
+k1.metric("♙  Total Customers", f"{len(result):,}")
+k2.metric("⚠  High Churn Risk", f"{len(high):,}")
+k3.metric("☎  Customers Worth Calling", f"{len(worth):,}")
+k4.metric("↗  Revenue at Stake · Past Spend", f"{worth['Monetary'].sum():,.0f}")
 st.caption(f"{n_clean:,} of {n_raw:,} rows were used after cleaning.")
 
 tab1, tab2, tab3, tab4 = st.tabs(["Overview", "Segments", "Call list", "Customer lookup"])
@@ -362,6 +334,8 @@ with tab1:
     
     fig1.update_layout(
     title="Customers by segment",
+    paper_bgcolor="white", plot_bgcolor="white",
+    font=dict(family="Inter, Arial, sans-serif", color="#17243A", size=12),
     margin=dict(t=50, b=55, l=10, r=10),
     legend=dict(
         orientation="h",
@@ -389,6 +363,9 @@ with tab1:
     fig2 = px.bar(avg, x="Segment", y="Average churn risk %", color="Segment",
                   color_discrete_map=COLORS, category_orders={"Segment": ORDER})
     fig2.update_layout(title="Average churn risk by segment", showlegend=False,
+                       paper_bgcolor="white", plot_bgcolor="white",
+                       font=dict(family="Inter, Arial, sans-serif", color="#17243A", size=12),
+                       xaxis_title=None,
                        yaxis_range=[0, 100], margin=dict(t=50, b=10, l=10, r=10))
     right.plotly_chart(
     fig2,
@@ -396,8 +373,10 @@ with tab1:
     config={"responsive": True}
 )
     fig3 = px.histogram(result, x="Risk %", nbins=20, color_discrete_sequence=["#1F6FEB"])
-    fig3.update_layout(title="How risky are my customers?", xaxis_title="Churn risk %",
+    fig3.update_layout(title="Customer churn risk distribution", xaxis_title="Churn risk %",
                        yaxis_title="Customers", bargap=0.05,
+                       paper_bgcolor="white", plot_bgcolor="white",
+                       font=dict(family="Inter, Arial, sans-serif", color="#17243A", size=12),
                        margin=dict(t=50, b=10, l=10, r=10))
     st.plotly_chart(
     fig3,
