@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.append(str(ROOT))
 from src import features as F
 from src.explain import top_reasons
+from src.auth import render_authentication, logout
 
 MAX_MB = 150
 ORDER = ["Champions", "Loyal", "At Risk", "Lost"]
@@ -23,18 +24,228 @@ MEANING = {
 }
 
 st.set_page_config(page_title="Lens CustomerIQ", layout="wide")
+
+
 st.markdown(
-    """
+"""
     <style>
-    .block-container {padding-top: 2rem; max-width: 1200px;}
-    .card {border-left: 6px solid var(--c); background: #FFFFFF; color: #1B2A41;
-           padding: 14px 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.10);}
-    .card h4 {margin: 0 0 6px 0; color: #1B2A41;}
-    .card p {margin: 0; color: #4B5563; font-size: 0.9rem;}
+
+/* KPI cards responsive layout */
+@media (max-width: 768px) {
+    [data-testid="stHorizontalBlock"]:has(
+        [data-testid="stMetric"]
+    ) {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    [data-testid="stHorizontalBlock"]:has(
+        [data-testid="stMetric"]
+    ) > [data-testid="column"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        flex: unset !important;
+    }
+
+    [data-testid="stMetric"] {
+        padding: 12px 8px !important;
+        min-width: 0 !important;
+    }
+
+    [data-testid="stMetricLabel"] {
+        font-size: 11px !important;
+    }
+
+    [data-testid="stMetricValue"] {
+        font-size: 22px !important;
+        overflow-wrap: anywhere;
+    }
+}
+
+    /* Main application background */
+    .stApp {
+        background-color: #F4F6FA;
+        color: #17243A;
+    }
+
+    /* Main dashboard layout */
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+        max-width: 1450px;
+        width: 100%;
+    }
+
+    /* Dark navy sidebar */
+    section[data-testid="stSidebar"] {
+        background-color: #17243A;
+        border-right: 1px solid #263750;
+    }
+
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] small {
+        color: #E2E8F0;
+    }
+
+    /* Sidebar buttons */
+    section[data-testid="stSidebar"] button {
+        border-radius: 8px;
+        border: 1px solid #52627A;
+    }
+
+    /* Main headings */
+    h1, h2, h3, h4 {
+        color: #17243A;
+        font-weight: 700;
+    }
+
+    /* Metric cards */
+    [data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        padding: 18px;
+        border: 1px solid #E5EAF1;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(23, 36, 58, 0.05);
+    }
+
+    [data-testid="stMetricLabel"] {
+        color: #64748B;
+    }
+
+    [data-testid="stMetricValue"] {
+        color: #17243A;
+        font-weight: 700;
+    }
+
+    /* Customer segment cards */
+    .card {
+        border-left: 6px solid var(--c);
+        background: #FFFFFF;
+        color: #1B2A41;
+        padding: 16px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(23, 36, 58, 0.06);
+        height: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .card h4 {
+        margin: 0 0 8px 0;
+        color: #17243A;
+    }
+
+    .card p {
+        margin: 0;
+        color: #64748B;
+        font-size: 0.9rem;
+    }
+
+    /* Upload section */
+    [data-testid="stFileUploader"] {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 12px;
+    }
+
+    /* Charts */
+    [data-testid="stPlotlyChart"] {
+        background-color: #FFFFFF;
+        border: 1px solid #E8EDF4;
+        border-radius: 12px;
+        padding: 10px;
+        margin-bottom: 12px;
+    }
+
+    /* Tabs */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 12px;
+    }
+
+    .stTabs [data-baseweb="tab"] {
+        color: #475569;
+    }
+
+    .stTabs [aria-selected="true"] {
+        color: #2563EB;
+    }
+
+    /* Data tables */
+    [data-testid="stDataFrame"] {
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    /* Responsive improvements */
+    @media (max-width: 768px) {
+        .block-container {
+            padding: 1rem 0.75rem;
+        }
+
+        [data-testid="stHorizontalBlock"] {
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        [data-testid="column"] {
+            min-width: 100% !important;
+            width: 100% !important;
+            flex: 1 1 100% !important;
+        }
+
+        [data-testid="stMetric"] {
+            padding: 12px;
+        }
+
+        [data-testid="stDataFrame"],
+        [data-testid="stTable"] {
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        [data-testid="stTabs"] [role="tablist"] {
+            overflow-x: auto;
+            flex-wrap: nowrap;
+        }
+
+        .card {
+            margin-bottom: 0.5rem;
+        }
+    }
+    /* Sidebar email and links */
+    section[data-testid="stSidebar"] a {
+        color: #93C5FD !important;
+        font-weight: 500;
+    }
+    
+    /* Sidebar logout button */
+    section[data-testid="stSidebar"] button {
+        background-color: #2563EB !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+    
+    section[data-testid="stSidebar"] button p,
+    section[data-testid="stSidebar"] button span {
+        color: #FFFFFF !important;
+    }
+    
+    /* Sidebar button hover */
+    section[data-testid="stSidebar"] button:hover {
+        background-color: #1D4ED8 !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+
 
 
 @st.cache_resource
@@ -70,6 +281,20 @@ def analyse(file_bytes, filename):
     return result, len(raw), len(clean)
 
 
+# ---- Authentication Protection ----
+if not render_authentication():
+    st.stop()
+
+# ---- User Account ----
+with st.sidebar:
+    st.caption(
+        f"Logged in as: {st.session_state['auth_user']['email']}"
+    )
+    if st.button("Logout", use_container_width=True):
+        logout()
+        st.rerun()
+
+# ---- Main Dashboard ----
 st.title("Lens CustomerIQ")
 st.caption("Find your best customers, and the ones who are about to stop buying.")
 
@@ -134,8 +359,24 @@ with tab1:
     fig1 = px.pie(counts, names="Segment", values="Customers", hole=0.55,
                   color="Segment", color_discrete_map=COLORS,
                   category_orders={"Segment": ORDER})
-    fig1.update_layout(title="Customers by segment", margin=dict(t=50, b=10, l=10, r=10))
-    left.plotly_chart(fig1)
+    
+    fig1.update_layout(
+    title="Customers by segment",
+    margin=dict(t=50, b=55, l=10, r=10),
+    legend=dict(
+        orientation="h",
+        yanchor="top",
+        y=-0.15,
+        xanchor="center",
+        x=0.5,
+        font=dict(size=10)
+    )
+)
+    left.plotly_chart(
+    fig1,
+    width="stretch",
+    config={"responsive": True}
+)
 
     avg = pd.DataFrame({
         "Segment": ORDER,
@@ -149,13 +390,20 @@ with tab1:
                   color_discrete_map=COLORS, category_orders={"Segment": ORDER})
     fig2.update_layout(title="Average churn risk by segment", showlegend=False,
                        yaxis_range=[0, 100], margin=dict(t=50, b=10, l=10, r=10))
-    right.plotly_chart(fig2)
-
+    right.plotly_chart(
+    fig2,
+    width="stretch",
+    config={"responsive": True}
+)
     fig3 = px.histogram(result, x="Risk %", nbins=20, color_discrete_sequence=["#1F6FEB"])
     fig3.update_layout(title="How risky are my customers?", xaxis_title="Churn risk %",
                        yaxis_title="Customers", bargap=0.05,
                        margin=dict(t=50, b=10, l=10, r=10))
-    st.plotly_chart(fig3)
+    st.plotly_chart(
+    fig3,
+    width="stretch",
+    config={"responsive": True}
+)
 
 # ---- Segments ----
 with tab2:

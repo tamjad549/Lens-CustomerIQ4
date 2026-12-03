@@ -10,3 +10,4 @@ joblib==1.6.0
 plotly==7.1.0
 openpyxl
 xlrd
+supabase==2.34.1
