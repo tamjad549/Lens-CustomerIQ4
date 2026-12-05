@@ -43,7 +43,7 @@ st.markdown(
     section[data-testid="stSidebar"] { background:linear-gradient(180deg,#111827 0%,#17243A 100%); border-right:1px solid #263750; }
     section[data-testid="stSidebar"] p, section[data-testid="stSidebar"] label,
     section[data-testid="stSidebar"] span, section[data-testid="stSidebar"] small { color:#DCE5F2; }
-    section[data-testid="stSidebar"] .dpo-logo-frame { background:#fff; padding:10px; border-radius:14px; }
+    section[data-testid="stSidebar"] .dpo-logo-frame { background:linear-gradient(135deg,#111827,#253650); border:1px solid #344761; padding:10px; border-radius:14px; }
     section[data-testid="stSidebar"] .dpo-logo-frame img { display:block; width:100%; height:auto; }
     section[data-testid="stSidebar"] button { border-radius:9px; font-weight:600; }
     section[data-testid="stSidebar"] button[kind="secondary"] { background:transparent; border-color:transparent; color:#DCE5F2; }
